@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>NovaMate - Trợ lý học tập song ngữ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .launch-date {
+            color: #ff6b6b;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+
+        .subtitle {
+            font-size: 1.5em;
+            color: #4a5568;
+            margin-bottom: 20px;
+        }
+
+        .description {
+            color: #718096;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .ai-assistant {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+
+        .assistant-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .assistant-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .lang-toggle {
+            display: flex;
+            gap: 10px;
+            background: #f7fafc;
+            padding: 5px;
+            border-radius: 40px;
+        }
+
+        .lang-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            background: transparent;
+            color: #718096;
+        }
+
+        .lang-btn.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 2px 8px rgba(102,126,234,0.3);
+        }
+
+        .chat-area {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            line-height: 1.5;
+        }
+
+        .user .message-content {
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot .message-content {
+            background: white;
+            color: #2d3748;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 50px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-area input:focus {
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .btn-voice {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-voice:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        .btn-voice.listening {
+            background: #ff4757;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .status {
+            margin-top: 15px;
+            padding: 8px;
+            text-align: center;
+            color: #718096;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .main-card, .ai-assistant {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            .message-content {
+                max-width: 85%;
+            }
+            .btn {
+                padding: 10px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-card">
+            <h1>NOVAMATE</h1>
+            <div class="launch-date">✨ Khởi động: 31 Tháng 3, 2026 ✨</div>
+            <div class="subtitle">🌟 Người Bạn Đồng Hành 🌟<br>Tri Thức</div>
+            <div class="description">
+                Chào mừng đến với NovaMate - Nơi mọi học sinh có thể tỏa sáng.<br>
+                Chúng mình cung cấp kho bài giảng lớp 6-9, môi trường luyện tập cùng AI và cộng đồng chia sẻ sôi nổi.
+            </div>
+        </div>
+
+        <div class="ai-assistant">
+            <div class="assistant-header">
+                <div class="assistant-title">
+                    <span>🤖</span>
+                    <span id="assistantName">Trợ lý AI Nova</span>
+                </div>
+                <div class="lang-toggle">
+                    <button class="lang-btn active" data-lang="vi">🇻🇳 Tiếng Việt</button>
+                    <button class="lang-btn" data-lang="en">🇬🇧 English</button>
+                </div>
+            </div>
+
+            <div class="chat-area" id="chatArea">
+                <div class="message bot">
+                    <div class="message-content" id="welcomeMessage">
+                        Xin chào! Tôi là trợ lý AI của NovaMate. Tôi có thể trả lời các câu hỏi về Toán, Văn, Anh, Lý, Hóa lớp 6-9 bằng cả tiếng Việt và tiếng Anh. Hãy thử hỏi tôi nhé!
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="userInput" placeholder="Nhập câu hỏi của bạn..." autocomplete="off">
+                <button class="btn btn-primary" id="sendBtn">📤 Gửi</button>
+                <button class="btn btn-voice" id="voiceBtn">🎤 🎙️ Nói</button>
+            </div>
+            <div class="status" id="statusMsg">✅ Sẵn sàng</div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CẤU HÌNH ====================
+        let currentLang = 'vi';
+        
+        // Nội dung đa ngôn ngữ
+        const translations = {
+            vi: {
+                assistantName: 'Trợ lý AI Nova',
+                welcome: 'Xin chào! Tôi là trợ lý AI của NovaMate. Tôi có thể trả lời các câu hỏi về Toán, Văn, Anh, Lý, Hóa lớp 6-9 bằng cả tiếng Việt và tiếng Anh. Hãy thử hỏi tôi nhé!',
+                inputPlaceholder: 'Nhập câu hỏi của bạn...',
+                sendBtn: '📤 Gửi',
+                voiceBtn: '🎤 🎙️ Nói',
+                statusReady: '✅ Sẵn sàng',
+                statusListening: '🎧 Đang nghe... hãy nói câu hỏi của bạn',
+                statusProcessing: '🔄 Đang xử lý...',
+                statusError: '❌ Không nhận diện được giọng nói, vui lòng thử lại',
+                statusNotSupported: '⚠️ Trình duyệt của bạn không hỗ trợ nhận diện giọng nói. Hãy thử dùng Chrome, Edge hoặc Safari.',
+                thinking: '🤔 Đang suy nghĩ...'
+            },
+            en: {
+                assistantName: 'AI Nova Assistant',
+                welcome: 'Hello! I am NovaMate AI assistant. I can answer questions about Math, Literature, English, Physics, Chemistry for grades 6-9 in both English and Vietnamese. Feel free to ask me anything!',
+                inputPlaceholder: 'Type your question...',
+                sendBtn: '📤 Send',
+                voiceBtn: '🎤 🎙️ Speak',
+                statusReady: '✅ Ready',
+                statusListening: '🎧 Listening... please speak your question',
+                statusProcessing: '🔄 Processing...',
+                statusError: '❌ Could not recognize speech, please try again',
+                statusNotSupported: '⚠️ Your browser does not support speech recognition. Please try Chrome, Edge, or Safari.',
+                thinking: '🤔 Thinking...'
+            }
+        };
+
+        // ==================== KIẾN THỨC HỌC TẬP CHO AI (LỚP 6-9) ====================
+        // Hệ thống câu trả lời thông minh cho cả tiếng Việt và tiếng Anh
+        function getAIResponse(question, lang) {
+            const q = question.toLowerCase().trim();
+            
+            // ---- TIẾNG ANH - ENGLISH RESPONSES ----
+            if (lang === 'en') {
+                // Math responses
+                if (q.includes('math') || q.includes('mathematics') || q.includes('algebra') || q.includes('geometry')) {
+                    if (q.includes('pythagorean') || q.includes('pythagoras')) {
+                        return "The Pythagorean theorem states that in a right triangle, a² + b² = c², where c is the hypotenuse. For example, if a=3 and b=4, then c=5 because 3²+4²=9+16=25, √25=5.";
+                    }
+                    if (q.includes('area') && q.includes('circle')) {
+                        return "The area of a circle is A = π × r², where r is the radius. For example, if radius = 5 cm, area = 3.14 × 25 = 78.5 cm².";
+                    }
+                    if (q.includes('quadratic') || q.includes('equation')) {
+                        return "For quadratic equation ax² + bx + c = 0, the solution is x = [-b ± √(b² - 4ac)] / (2a). This is called the quadratic formula.";
+                    }
+                    return "I can help with math! Topics: Pythagorean theorem, area of circles, quadratic equations, fractions, percentages, and more. What specific math topic would you like to learn?";
+                }
+                
+                // English / Grammar
+                if (q.includes('english') || q.includes('grammar') || q.includes('vocabulary')) {
+                    if (q.includes('tense') || q.includes('past') || q.includes('present')) {
+                        return "English has 12 tenses! Simple Present: I eat. Present Continuous: I am eating. Simple Past: I ate. Past Continuous: I was eating. Present Perfect: I have eaten. Would you like to learn a specific tense?";
+                    }
+                    if (q.includes('noun') || q.includes('pronoun')) {
+                        return "Nouns are names of people, places, or things. Pronouns replace nouns (I, you, he, she, it, we, they). Example: 'Maria is a student. She studies hard.' - 'She' is a pronoun replacing 'Maria'.";
+                    }
+                    return "I can help with English grammar, vocabulary, reading comprehension, and writing. Ask me about tenses, parts of speech, or how to improve your English!";
+                }
+                
+                // Science (Physics, Chemistry, Biology)
+                if (q.includes('physics') || q.includes('force') || q.includes('motion')) {
+                    if (q.includes('newton')) {
+                        return "Newton's Second Law: Force = mass × acceleration (F = ma). For example, if a 2 kg object accelerates at 3 m/s², the force is 6 Newtons.";
+                    }
+                    return "Physics topics: Newton's Laws, force and motion, energy, electricity, light, sound. What physics concept would you like to explore?";
+                }
+                
+                if (q.includes('chemistry') || q.includes('atom') || q.includes('molecule')) {
+                    return "Chemistry basics: Atoms are the smallest units of matter. Molecules are atoms bonded together. The periodic table organizes elements. Water is H₂O - two hydrogen atoms bonded to one oxygen atom.";
+                }
+                
+                if (q.includes('biology') || q.includes('cell') || q.includes('photosynthesis')) {
+                    return "Biology: Cells are the basic unit of life. Photosynthesis is how plants make food: 6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂.";
+                }
+                
+                // NovaMate introduction
+                if (q.includes('nova') || q.includes('introduce')) {
+                    return "NovaMate is a learning platform for students in grades 6-9. We provide lecture materials, AI-powered practice, and a vibrant community. We officially launch on March 31, 2026!";
+                }
+                
+                // General academic help
+                return `Great question! I'm here to help with grades 6-9 subjects. You can ask me about:
+• Math: Algebra, Geometry, Fractions, Equations
+• English: Grammar, Tenses, Vocabulary
+• Physics: Force, Motion, Energy
+• Chemistry: Atoms, Reactions
+• Biology: Cells, Photosynthesis
+
+What subject would you like to learn about?`;
+            }
+            
+            // ---- TIẾNG VIỆT - VIETNAMESE RESPONSES ----
+            
+            // Toán học
+            if (q.includes('toán') || q.includes('toan') || q.includes('đại số') || q.includes('hình học')) {
+                if (q.includes('pythagore') || q.includes('py-ta-go') || q.includes('định lý')) {
+                    return "Định lý Pythagore: Trong tam giác vuông, bình phương cạnh huyền bằng tổng bình phương hai cạnh góc vuông: a² + b² = c². Ví dụ: tam giác có hai cạnh góc vuông 3cm và 4cm thì cạnh huyền = 5cm (vì 3²+4²=9+16=25, √25=5).";
+                }
+                if (q.includes('diện tích') && q.includes('hình tròn')) {
+                    return "Diện tích hình tròn = π × r² (với r là bán kính). Ví dụ: bán kính = 5cm thì diện tích = 3,14 × 25 = 78,5 cm².";
+                }
+                if (q.includes('phương trình') || q.includes('bậc hai')) {
+                    return "Phương trình bậc hai: ax² + bx + c = 0. Công thức nghiệm: x = [-b ± √(b² - 4ac)] / (2a). Nếu b²-4ac > 0 có 2 nghiệm, =0 có 1 nghiệm, <0 vô nghiệm.";
+                }
+                return "Mình có thể giúp bạn học Toán! Các chủ đề: Định lý Pythagore, diện tích hình tròn, phương trình bậc hai, phân số, tỷ lệ phần trăm, hình học không gian. Bạn muốn hỏi về phần nào?";
+            }
+            
+            // Tiếng Anh
+            if (q.includes('anh') || q.includes('english') || q.includes('ngữ pháp') || q.includes('từ vựng')) {
+                if (q.includes('thì') || q.includes('tense')) {
+                    return "Tiếng Anh có 12 thì! Ví dụ: Thì hiện tại đơn: I eat. Hiện tại tiếp diễn: I am eating. Quá khứ đơn: I ate. Tương lai đơn: I will eat. Bạn muốn tìm hiểu thì nào cụ thể?";
+                }
+                if (q.includes('danh từ') || q.includes('noun')) {
+                    return "Danh từ là từ chỉ người, vật, địa điểm. Đại từ dùng để thay thế danh từ (I, you, he, she, it, we, they). Ví dụ: 'Hoa là học sinh. Bạn ấy học rất giỏi' - 'Bạn ấy' là đại từ thay thế cho 'Hoa'.";
+                }
+                return "Mình giúp bạn học Tiếng Anh nhé! Các chủ đề: Các thì, danh từ, động từ, tính từ, cách phát âm, từ vựng theo chủ đề. Bạn muốn tìm hiểu gì?";
+            }
+            
+            // Vật lý
+            if (q.includes('lý') || q.includes('vật lý') || q.includes('lực') || q.includes('chuyển động')) {
+                if (q.includes('newton')) {
+                    return "Định luật 2 Newton: Lực = khối lượng × gia tốc (F = m × a). Ví dụ: vật 2kg chịu gia tốc 3m/s² thì lực tác dụng là 6 Newton.";
+                }
+                return "Vật lý lớp 6-9 gồm: Định luật Newton, lực và chuyển động, công và năng lượng, điện học, ánh sáng, âm thanh. Bạn muốn tìm hiểu phần nào?";
+            }
+            
+            // Hóa học
+            if (q.includes('hóa') || q.includes('hoá') || q.includes('nguyên tử') || q.includes('phản ứng')) {
+                return "Hóa học cơ bản: Nguyên tử là hạt nhỏ nhất. Phân tử gồm các nguyên tử liên kết với nhau. Bảng tuần hoàn sắp xếp các nguyên tố. Ví dụ: Nước H₂O - 2 nguyên tử H liên kết với 1 O.";
+            }
+            
+            // Sinh học
+            if (q.includes('sinh') || q.includes('tế bào') || q.includes('quang hợp')) {
+                return "Sinh học: Tế bào là đơn vị cơ bản của sự sống. Quang hợp là quá trình cây xanh tạo thức ăn: 6CO₂ + 6H₂O + ánh sáng → C₆H₁₂O₆ + 6O₂.";
+            }
+            
+            // Giới thiệu NovaMate
+            if (q.includes('nova') || q.includes('giới thiệu') || q.includes('mat') || q.includes('nova mate')) {
+                return "NovaMate là nền tảng học tập cho học sinh lớp 6-9 với kho bài giảng phong phú, AI hỗ trợ học tập và cộng đồng chia sẻ sôi nổi. Chúng tôi chính thức khởi động vào 31/3/2026!";
+            }
+            
+            // Câu hỏi chung
+            return `Mình có thể giúp bạn học các môn lớp 6-9:
+📐 Toán: Đại số, Hình học, Phương trình
+📖 Văn: Phân tích tác phẩm, làm văn
+🇬🇧 Anh: Ngữ pháp, từ vựng, các thì
+⚡ Lý: Lực, chuyển động, điện
+🧪 Hóa: Nguyên tử, phản ứng
+🧬 Sinh: Tế bào, quang hợp
+
+Bạn muốn hỏi về môn gì?`;
+        }
+        
+        // ==================== XỬ LÝ AI ====================
+        async function getAnswer(question, lang) {
+            setStatus(translations[lang].thinking);
+            
+            // Sử dụng hệ thống kiến thức có sẵn
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    const answer = getAIResponse(question, lang);
+                    resolve(answer);
+                }, 500);
+            });
+        }
+        
+        // ==================== CẬP NHẬT GIAO DIỆN ====================
+        function updateUILanguage() {
+            const t = translations[currentLang];
+            document.getElementById('assistantName').textContent = t.assistantName;
+            document.getElementById('userInput').placeholder = t.inputPlaceholder;
+            document.getElementById('sendBtn').innerHTML = t.sendBtn;
+            document.getElementById('voiceBtn').innerHTML = currentLang === 'vi' ? '🎤 🎙️ Nói' : '🎤 🎙️ Speak';
+            document.getElementById('statusMsg').textContent = t.statusReady;
+            
+            const firstMsg = document.querySelector('#chatArea .message.bot:first-child .message-content');
+            if (firstMsg && firstMsg.getAttribute('data-welcome') === 'true') {
+                firstMsg.textContent = t.welcome;
+            } else if (!firstMsg) {
+                addBotMessage(t.welcome, true);
+            }
+        }
+        
+        function addMessage(text, isUser) {
+            const chatArea = document.getElementById('chatArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = text;
+            messageDiv.appendChild(contentDiv);
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+            return messageDiv;
+        }
+        
+        function addUserMessage(text) {
+            addMessage(text, true);
+        }
+        
+        function addBotMessage(text, isWelcome = false) {
+            const msgDiv = addMessage(text, false);
+            if (isWelcome) {
+                msgDiv.querySelector('.message-content').setAttribute('data-welcome', 'true');
+            }
+            speakText(text);
+            return msgDiv;
+        }
+        
+        function setStatus(text, isError = false) {
+            const statusEl = document.getElementById('statusMsg');
+            statusEl.textContent = text;
+            if (isError) {
+                setTimeout(() => {
+                    if (statusEl.textContent === text) {
+                        statusEl.textContent = translations[currentLang].statusReady;
+                    }
+                }, 3000);
+            }
+        }
+        
+        // ==================== TEXT-TO-SPEECH ====================
+        function speakText(text) {
+            if (!window.speechSynthesis) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = currentLang === 'vi' ? 'vi-VN' : 'en-US';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            } catch(e) {
+                console.log('Speech error:', e);
+            }
+        }
+        
+        // ==================== SPEECH-TO-TEXT ====================
+        let recognition = null;
+        let isListening = false;
+        
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                setStatus(translations[currentLang].statusNotSupported, true);
+                return false;
+            }
+            
+            recognition = new SpeechRecognition();
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            
+            recognition.onstart = () => {
+                isListening = true;
+                const voiceBtn = document.getElementById('voiceBtn');
+                voiceBtn.classList.add('listening');
+                setStatus(translations[currentLang].statusListening);
+            };
+            
+            recognition.onend = () => {
+                isListening = false;
+                const voiceBtn = document.getElementById('voiceBtn');
+                voiceBtn.classList.remove('listening');
+            };
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                setStatus(translations[currentLang].statusReady);
+                document.getElementById('userInput').value = transcript;
+                processQuestion(transcript);
+            };
+            
+            recognition.onerror = (event) => {
+                console.error('Speech error:', event.error);
+                isListening = false;
+                const voiceBtn = document.getElementById('voiceBtn');
+                voiceBtn.classList.remove('listening');
+                let errorMsg = translations[currentLang].statusError;
+                if (event.error === 'not-allowed') {
+                    errorMsg = currentLang === 'vi' ? '❌ Vui lòng cho phép truy cập microphone' : '❌ Please allow microphone access';
+                }
+                setStatus(errorMsg, true);
+            };
+            
+            return true;
+        }
+        
+        function startListening() {
+            if (!recognition) {
+                if (!initSpeechRecognition()) return;
+            }
+            if (isListening) {
+                recognition.stop();
+                return;
+            }
+            try {
+                recognition.lang = currentLang === 'vi' ? 'vi-VN' : 'en-US';
+                recognition.start();
+            } catch (e) {
+                console.error(e);
+                setStatus(translations[currentLang].statusError, true);
+            }
+        }
+        
+        // ==================== XỬ LÝ CÂU HỎI ====================
+        async function processQuestion(question) {
+            if (!question.trim()) return;
+            
+            addUserMessage(question);
+            const inputField = document.getElementById('userInput');
+            inputField.value = '';
+            
+            try {
+                const answer = await getAnswer(question, currentLang);
+                addBotMessage(answer);
+                setStatus(translations[currentLang].statusReady);
+            } catch (error) {
+                console.error(error);
+                const errorMsg = currentLang === 'vi' ? 'Xin lỗi, tôi gặp sự cố. Vui lòng thử lại sau.' : 'Sorry, I encountered an error. Please try again.';
+                addBotMessage(errorMsg);
+                setStatus(errorMsg, true);
+            }
+        }
+        
+        // ==================== KHỞI TẠO ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            updateUILanguage();
+            initSpeechRecognition();
+            
+            document.getElementById('sendBtn').addEventListener('click', () => {
+                const question = document.getElementById('userInput').value.trim();
+                if (question) processQuestion(question);
+            });
+            
+            document.getElementById('userInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const question = e.target.value.trim();
+                    if (question) processQuestion(question);
+                }
+            });
+            
+            document.getElementById('voiceBtn').addEventListener('click', startListening);
+            
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const newLang = btn.getAttribute('data-lang');
+                    if (newLang === currentLang) return;
+                    currentLang = newLang;
+                    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    updateUILanguage();
+                    if (recognition) {
+                        recognition.lang = currentLang === 'vi' ? 'vi-VN' : 'en-US';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
